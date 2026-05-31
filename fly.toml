@@ -1,0 +1,39 @@
+# Fly.io backend — https://fly.io/docs
+# Deploy from repo root: fly launch --no-deploy && fly deploy
+
+app = "read-between-the-lines-api"
+primary_region = "lax"
+
+[build]
+  dockerfile = "backend/Dockerfile"
+
+[env]
+  CHROMA_PERSIST_DIR = "/data/chroma"
+  TRUST_PROXY = "true"
+  RAG_ENABLED = "false"
+  LLM_PROVIDER = "gemini"
+  CLASSIFIER_MODEL = "gemini-2.5-flash"
+  TRANSLATOR_MODEL = "gemini-2.5-flash"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "30s"
+    method = "GET"
+    path = "/api/v1/health"
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[[mounts]]
+  source = "chroma_data"
+  destination = "/data/chroma"

@@ -1,0 +1,39 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+.next/
+out/
+.turbo/
+
+# Data
+data/chroma/
+backend/data/chroma/
+backend/:memory:/
+evals/results/*.json
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Docker
+*.log

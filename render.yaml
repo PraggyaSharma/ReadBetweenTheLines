@@ -1,0 +1,67 @@
+# Render Blueprint — full stack (Postgres + Redis + API + Next.js)
+# Docs: https://render.com/docs/blueprint-spec
+
+databases:
+  - name: rbtl-db
+    plan: free
+    databaseName: hesaidsshesaid
+
+services:
+  - type: redis
+    name: rbtl-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+
+  - type: web
+    name: rbtl-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rbtl-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: rbtl-redis
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: CLASSIFIER_MODEL
+        value: gemini-2.5-flash
+      - key: TRANSLATOR_MODEL
+        value: gemini-2.5-flash
+      - key: RAG_ENABLED
+        value: "false"
+      - key: CHROMA_PERSIST_DIR
+        value: /tmp/chroma
+      - key: TRUST_PROXY
+        value: "true"
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: rbtl-web
+    runtime: docker
+    plan: free
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: API_URL
+        fromService:
+          type: web
+          name: rbtl-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: rbtl-api
+          envVarKey: RENDER_EXTERNAL_URL
